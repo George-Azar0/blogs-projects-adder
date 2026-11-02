@@ -1,0 +1,100 @@
+### TheCreator.Api.http
+
+### LANGTYPES
+
+### Get all language types
+GET http://localhost:5080/api/langtypes
+
+### Get language type by ID
+GET http://localhost:5080/api/langtypes/2
+
+### Create a language type
+POST http://localhost:5080/api/langtypes
+Content-Type: application/json
+
+{
+  "name": "C#"
+}
+
+### Update a language type
+PUT http://localhost:5080/api/langtypes/4
+Content-Type: application/json
+
+{
+  "name": "https"
+}
+
+### BLOGS
+
+### Get all blogs
+GET http://localhost:5080/api/blogs
+
+### Get blog by ID
+GET http://localhost:5080/api/blogs/1
+
+### Create a blog
+POST http://localhost:5080/api/blogs
+Content-Type: application/json
+
+{
+  "description": "My first test blog description",
+  "title": "Test Blog",
+  "date": "2026-10-27"
+}
+
+### Update a blog
+PUT http://localhost:5080/api/blogs/1
+Content-Type: application/json
+
+{
+  "description": "Updated test blog description",
+  "title": "Updated Test Blog",
+  "date": "2026-10-27"
+}
+
+### PROJECTS
+
+### Get all projects
+GET http://localhost:5080/api/projects
+
+### Get project by ID
+GET http://localhost:5080/api/projects/1
+
+### Create a project
+POST http://localhost:5080/api/projects
+Content-Type: application/json
+
+{
+  "description": "A test project for checking the API",
+  "title": "Test Project",
+  "langTypeID": 1,
+  "image": "test-project.png",
+  "githubUrl": "https://github.com/example/test-project",
+  "date": "2026-10-27"
+}
+
+### Update a project
+PUT http://localhost:5080/api/projects/1
+Content-Type: application/json
+
+{
+  "description": "An updated test project description",
+  "title": "Updated Test Project",
+  "langTypeID": 1,
+  "image": "updated-test-project.png",
+  "githubUrl": "https://github.com/example/updated-test-project",
+  "date": "2026-10-27"
+}
+
+### DELETE TESTS
+### Run these after testing the GET, POST, and PUT requests.
+### Delete the project first so its language type is no longer in use.
+
+### Delete a project
+DELETE http://localhost:5080/api/projects/1
+
+### Delete a blog
+DELETE http://localhost:5080/api/blogs/1
+
+### Delete a language type
+DELETE http://localhost:5080/api/langtypes/1
