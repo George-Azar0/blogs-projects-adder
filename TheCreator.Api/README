@@ -1,0 +1,78 @@
+# TheCreator API
+
+Backend voor mijn portfoliosite: een ASP.NET Core Web API met CRUD voor
+projecten en blogposts, opgeslagen in SQL Server.
+Gemaakt voor WPFW (Opdracht 3), De Haagse Hogeschool.
+
+## Gebruikte techniek
+
+- .NET 10 (ASP.NET Core Web API)
+- Minimal API
+- Entity Framework Core 10 met SQL Server
+- Swagger UI (Swashbuckle.AspNetCore)
+
+## API-stijl en codestructuur
+
+Ik gebruik Minimal API met een gelaagde opzet:
+
+| Map          | Laag       | Inhoud                                                                |
+| `Endpoints/` | HTTP       | De routes (MapGet, MapPost, MapPut, MapDelete) per entiteit           |
+| `Services/`  | Logica     | Services met hun interfaces; hier staat ook de mapping entiteit - DTO |
+| `Data/`      | Data       | `TheCreatorContext` (EF Core) en de migraties                         |
+| `Models/`    | Entiteiten | `Project`, `Blog`, `LangType`                                         |
+| `Dtos/`      | DTO's      | Invoer- en uitvoer-DTO's                                              |
+
+
+De endpoints gebruiken de DbContext niet zelf. Ze roepen een service aan
+via Dependency Injection. De services en de DbContext
+zijn geregistreerd in `Program.cs`.
+
+## Endpoints
+
+Voor zowel projecten als blogposts:
+
+| Methode|       Route          | Betekenis                              |
+| GET    | `/api/projects`      | Alle projecten                         |
+| GET    | `/api/projects/{id}` | Eén project (404 als het niet bestaat) |
+| POST   | `/api/projects`      | Nieuw project (201)                    |
+| PUT    | `/api/projects/{id}` | Project wijzigen (204 of 404)          |
+| DELETE | `/api/projects/{id}` | Project verwijderen (204 of 404)       |
+
+Hetzelfde geldt voor `/api/blogs`. Er is ook `/api/langtypes` voor de
+categorie van een project.
+
+## Opstarten
+
+### Vereisten
+
+- .NET 10 SDK
+- SQL Server (ik gebruik SQL Server Express, instantie `.\SQLEXPRESS`)
+
+### SQL Server instellen
+
+De connection string staat in `appsettings.json` onder
+`ConnectionStrings:TheCreator`:
+
+    Server=.\SQLEXPRESS;Database=TheCreatorDb;Integrated Security=True;Encrypt=True;TrustServerCertificate=True
+
+Ik gebruik Windows-authenticatie, dus er staat geen wachtwoord in.
+
+
+### Database aanmaken
+
+de database wordt automatisch aangemaakt met
+EF Core-migraties. `MigrateDb()` in `Program.cs` voert bij het opstarten de
+migraties uit, dus je hoeft zelf niets te doen. Wil je het handmatig doen,
+dan kan dat met `dotnet ef database update`.
+### Starten
+
+    dotnet run
+
+Open daarna Swagger UI op `http://localhost:5080/swagger`.
+
+
+## Tests
+
+Alle routes zijn getest in Swagger UI. Zie de screenshots in mijn
+inleverdocument. Daarnaast staat in `TheCreator.Api.http` een reeks
+testverzoeken.

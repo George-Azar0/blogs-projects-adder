@@ -6,6 +6,9 @@ using TheCreator.Api.Models;
 namespace TheCreator.Api.Services;
 
 // Contains the logic and data access for blogs.
+// The endpoint only handles HTTP; this class talks to the database.
+// The service class implements the IBlogService interface and provides methods for managing blogs in the application.
+// The service class interacts with the database context (TheCreatorContext) to perform CRUD operations on blogs.
 public class BlogService(TheCreatorContext dbContext) : IBlogService
 {
     // Returns all blogs as DTOs.
@@ -20,7 +23,6 @@ public class BlogService(TheCreatorContext dbContext) : IBlogService
         )).AsNoTracking().ToListAsync();
     }
 
-    // Returns one blog, or null when it does not exist.
     public async Task<BlogDto?> GetByIdAsync(int id)
     {
         // Find the blog with the specified ID in the database.
@@ -54,7 +56,7 @@ public class BlogService(TheCreatorContext dbContext) : IBlogService
         {
             return false;
         }
-    // Update the properties of the existing blog with the values from the updated blog DTO.
+        // Update the properties of the existing blog with the values from the updated blog DTO.
         existingBlog.Title = dto.Title;
         existingBlog.Description = dto.Description;
         existingBlog.Date = dto.Date;

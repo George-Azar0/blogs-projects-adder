@@ -92,14 +92,13 @@ public async Task<ProjectUpdateResult> UpdateAsync(int id, UpdateProjectDto dto)
     {
         return ProjectUpdateResult.NotFound;
     }
-
-    // Business rule: the new language type must exist.
+    
     var langTypeExists = await dbContext.LangTypes.AnyAsync(l => l.Id == dto.LangTypeID);
     if (!langTypeExists)
     {
         return ProjectUpdateResult.InvalidLangType;
     }
-
+// Update the entity with the new values from the DTO.
     existingProject.Title = dto.Title;
     existingProject.Description = dto.Description;
     existingProject.LangTypeID = dto.LangTypeID;

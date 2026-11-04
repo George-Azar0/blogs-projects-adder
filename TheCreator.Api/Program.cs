@@ -1,7 +1,8 @@
 using TheCreator.Api.Data;
 using TheCreator.Api.Endpoints;
 using TheCreator.Api.Services;
-
+// The Program.cs file is the entry point of the application.
+//  It sets up the web application, configures services, and maps the API endpoints for blogs, projects, and language types.
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddTheCreatorDb();
@@ -11,6 +12,7 @@ builder.Services.AddScoped<IBlogService, BlogService>();
 builder.Services.AddScoped<ILangTypeService, LangTypeService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
 // Map API endpoints

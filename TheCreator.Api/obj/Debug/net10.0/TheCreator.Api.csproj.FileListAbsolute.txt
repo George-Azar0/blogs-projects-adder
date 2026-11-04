@@ -215,3 +215,4 @@ C:\Users\gogoa\Desktop\blogs&projects adder\TheCreator.Api\bin\Debug\net10.0\Swa
 C:\Users\gogoa\Desktop\blogs&projects adder\TheCreator.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 C:\Users\gogoa\Desktop\blogs&projects adder\TheCreator.Api\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerUI.dll
 C:\Users\gogoa\Desktop\blogs&projects adder\TheCreator.Api\obj\Debug\net10.0\TheCreator.Api.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\gogoa\Desktop\blogs&projects adder\TheCreator.Api\obj\Debug\net10.0\TheCreator.Api.sourcelink.json
