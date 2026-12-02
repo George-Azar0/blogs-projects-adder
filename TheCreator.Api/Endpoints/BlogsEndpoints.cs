@@ -40,7 +40,7 @@ public static class BlogsEndpoints
         GetBlogEndpointName,
         new { id = created.Id },
         created);
-});
+}).RequireAuthorization("CanEditContent");
 
 
         //update a blog
@@ -48,7 +48,7 @@ public static class BlogsEndpoints
  {// Update the blog with the specified ID using the provided DTO and the service
      var updated = await service.UpdateAsync(id, updatedBlog);
      return updated ? Results.NoContent() : Results.NotFound();
- });
+ }).RequireAuthorization("CanEditContent");
 
         //delete a blog
         group.MapDelete("/{id}", async (int id, IBlogService service) =>
@@ -56,6 +56,6 @@ public static class BlogsEndpoints
 // Delete the blog with the specified ID using the service
       var deleted = await service.DeleteAsync(id);
       return deleted ? Results.NoContent() : Results.NotFound();
-  });
+  }).RequireAuthorization("CanEditContent");
     }
 }

@@ -43,7 +43,7 @@ public static class ProjectsEndpoints
     }
 
     return Results.CreatedAtRoute(GetProjectEndpointName,new { id = created.Id }, created);
-});
+}).RequireAuthorization("CanEditContent");
 
         //update a project
         group.MapPut("/{id}", async (int id, UpdateProjectDto updatedProject, IProjectService service) =>
@@ -56,7 +56,7 @@ public static class ProjectsEndpoints
         ProjectUpdateResult.NotFound => Results.NotFound(),
         ProjectUpdateResult.InvalidLangType => Results.BadRequest("Invalid LangTypeID."), _ => Results.NoContent()
     };
-});
+}).RequireAuthorization("CanEditContent");
 
         //delete a project
         group.MapDelete("/{id}", async (int id, IProjectService service) =>
@@ -64,6 +64,6 @@ public static class ProjectsEndpoints
     // 404 when nothing was deleted, otherwise 204.
     var deleted = await service.DeleteAsync(id);
     return deleted ? Results.NoContent() : Results.NotFound();
-});
+}).RequireAuthorization("CanEditContent");
     }
 }

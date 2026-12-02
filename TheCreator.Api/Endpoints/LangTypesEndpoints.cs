@@ -42,14 +42,14 @@ public static class LangTypesEndpoints
         GetLangTypeEndpointName,
         new { id = created.Id },
         created);
-});
+}).RequireAuthorization("CanEditContent");
 
         //update a language type
         group.MapPut("/{id}", async (int id, LangTypeInputDto updated, ILangTypeService service) =>
  {
      var success = await service.UpdateAsync(id, updated);
      return success ? Results.NoContent() : Results.NotFound();
- });
+ }).RequireAuthorization("CanEditContent");
 
         //delete a language type
         group.MapDelete("/{id}", async (int id, ILangTypeService service) =>
@@ -63,7 +63,7 @@ public static class LangTypesEndpoints
         LangTypeDeleteResult.InUse => Results.Conflict("This language type is used by projects."),
         _ => Results.NoContent()
     };
-});
+}).RequireAuthorization("CanEditContent");
     }
 }
 

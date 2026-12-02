@@ -76,3 +76,78 @@ Open daarna Swagger UI op `http://localhost:5080/swagger`.
 Alle routes zijn getest in Swagger UI. Zie de screenshots in mijn
 inleverdocument. Daarnaast staat in `TheCreator.Api.http` een reeks
 testverzoeken.
+
+
+
+## Authenticatie en autorisatie (ASP.NET Core Identity)
+
+Voor gebruikersbeheer en authenticatie gebruik ik ASP.NET Core Identity in combinatie met Entity Framework Core. Gebruikers en rollen worden opgeslagen in de SQL Server-database.
+
+### Rollen
+
+De API gebruikt drie rollen:
+
+| Rol | Rechten |
+|---|---|
+| Gast | Mag projecten en blogposts bekijken, maar niet aanmaken, wijzigen of verwijderen. |
+| Editor | Mag projecten en blogposts aanmaken, wijzigen en verwijderen. |
+| Admin | Heeft dezelfde schrijfbevoegdheden als Editor. |
+
+Iedereen mag de publieke GET-routes gebruiken. Voor POST-, PUT- en DELETE-verzoeken is een geldige login met de rol Editor of Admin vereist.
+
+- Zonder geldige login: `401 Unauthorized`
+- Wel ingelogd, maar zonder de juiste rol: `403 Forbidden`
+
+De API controleert deze rechten zelf met ASP.NET Core authorization policies.
+
+### Registreren en inloggen
+
+Een nieuwe gebruiker kan zich registreren via:
+
+`POST /api/auth/register`
+
+Bij registratie wordt het account aangemaakt met behulp van `UserManager` en automatisch gekoppeld aan de rol Gast.
+
+Inloggen gebeurt via:
+
+`POST /api/auth/login`
+
+Na een geslaagde login geeft de API een authenticatiecookie terug. Deze cookie wordt bij volgende verzoeken gebruikt om de gebruiker te herkennen.
+
+### Editor- en Admin-accounts lokaal instellen
+
+Voor deze opdracht worden Editor- en Admin-rechten handmatig toegekend in de lokale database. Dit kan via ASP.NET Core Identity met `UserManager` en `RoleManager`, of door de gebruiker aan de juiste rol te koppelen in de Identity-tabellen.
+
+De rollen Gast, Editor en Admin moeten bestaan voordat je gebruikers eraan koppelt.
+
+Na een wijziging van een rol moet de betreffende gebruiker opnieuw inloggen, zodat de nieuwe rechten in de authenticatiecookie worden verwerkt.
+
+Wachtwoorden en andere geheime gegevens worden lokaal geconfigureerd en niet in de repository opgeslagen.
+
+## Geautomatiseerde tests (xUnit)
+
+Naast de handmatige controles in Swagger UI bevat de solution een afzonderlijk xUnit-testproject:
+
+`TheCreator.Tests`
+
+De tests zijn integratietests. Ze sturen echte HTTP-verzoeken naar de API en controleren de ontvangen statuscodes en de gegevens in de database.
+
+De tests controleren:
+
+- GET-, POST-, PUT- en DELETE-functionaliteit voor Blogs, Projects en LangTypes.
+- Registratie en login via HTTP.
+- Toegang zonder authenticatie en met de rol Gast.
+- Schrijfrechten voor Editor en Admin.
+- Of aangemaakte gegevens daadwerkelijk worden opgeslagen.
+- Of gewijzigde gegevens na een PUT behouden blijven.
+- Of verwijderde gegevens na een DELETE niet meer opvraagbaar zijn.
+
+De tests gebruiken een aparte SQL Server-database: `TheCreatorTestDb`. Hierdoor worden de testgegevens gescheiden gehouden van de gewone applicatiedatabase.
+
+
+De tests zijn opgebouwd volgens Arrange, Act en Assert (AAA):
+- **Arrange:** de test voorbereiden, bijvoorbeeld een gebruiker inloggen of gegevens aanmaken.
+- **Act:** de HTTP-aanroep uitvoeren.
+- **Assert:** controleren of de statuscode en het resultaat kloppen.
+
+De testresultaten laten zien dat zowel toegestane als geweigerde verzoeken correct worden afgehandeld.

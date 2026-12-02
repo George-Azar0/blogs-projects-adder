@@ -44,7 +44,7 @@ public class BlogService(TheCreatorContext dbContext) : IBlogService
 
         dbContext.Blogs.Add(blog);
         await dbContext.SaveChangesAsync();
-
+        // Return the created blog as a DTO.
         return new BlogDto(blog.Id, blog.Description, blog.Title, blog.Date);
     }
 

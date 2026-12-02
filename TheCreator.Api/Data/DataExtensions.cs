@@ -8,10 +8,8 @@ public static class DataExtensions
     public static void AddTheCreatorDb(
         this WebApplicationBuilder builder)
     { // Retrieves the connection string for the database from the configuration.
-        var connectionString =
-            builder.Configuration.GetConnectionString("TheCreator")
-            ?? throw new InvalidOperationException(
-                "Connection string 'TheCreator' was not found.");
+        var connectionString = builder.Configuration.GetConnectionString("TheCreator")
+            ?? throw new InvalidOperationException("Connection string 'TheCreator' was not found.");
 // Configures the TheCreatorContext to use SQL Server with the specified connection string.
         builder.Services.AddDbContext<TheCreatorContext>(
             options => options.UseSqlServer(connectionString));
