@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using TheCreator.Api.Dtos;
 using TheCreator.Api.Models;
+using System.Security.Claims;
 
 namespace TheCreator.Api.Endpoints;
 
@@ -90,5 +91,36 @@ public static class AuthEndpoints
     succeeded = result.Succeeded
 });
 });
+ // Get current user
+        group.MapGet("/me", async (
+            ClaimsPrincipal principal,
+            UserManager<User> userManager) =>
+        {
+            var user = await userManager.GetUserAsync(principal);
+
+            if (user is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            var roles = await userManager.GetRolesAsync(user);
+
+            return Results.Ok(new
+            {
+                email = user.Email,
+                roles = roles
+            });
+        });
+
+  group.MapPost("/logout", async (
+            SignInManager<User> signInManager) =>
+        {
+            await signInManager.SignOutAsync();
+
+            return Results.Ok(new
+            {
+                message = "Logout successful."
+            });
+        }).RequireAuthorization();
     }
 }

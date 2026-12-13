@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\gogoa\\Desktop\\blogs&projects adder\\TheCreator.Api\\TheCreator.Api.csproj": {}
+    "C:\\Users\\gogoa\\Desktop\\blogs-projects-adder\\TheCreator.Api\\TheCreator.Api.csproj": {}
   },
   "projects": {
-    "C:\\Users\\gogoa\\Desktop\\blogs&projects adder\\TheCreator.Api\\TheCreator.Api.csproj": {
+    "C:\\Users\\gogoa\\Desktop\\blogs-projects-adder\\TheCreator.Api\\TheCreator.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gogoa\\Desktop\\blogs&projects adder\\TheCreator.Api\\TheCreator.Api.csproj",
+        "projectUniqueName": "C:\\Users\\gogoa\\Desktop\\blogs-projects-adder\\TheCreator.Api\\TheCreator.Api.csproj",
         "projectName": "TheCreator.Api",
-        "projectPath": "C:\\Users\\gogoa\\Desktop\\blogs&projects adder\\TheCreator.Api\\TheCreator.Api.csproj",
+        "projectPath": "C:\\Users\\gogoa\\Desktop\\blogs-projects-adder\\TheCreator.Api\\TheCreator.Api.csproj",
         "packagesPath": "C:\\Users\\gogoa\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gogoa\\Desktop\\blogs&projects adder\\TheCreator.Api\\obj\\",
+        "outputPath": "C:\\Users\\gogoa\\Desktop\\blogs-projects-adder\\TheCreator.Api\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\gogoa\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -48,7 +48,7 @@
           "dependencies": {
             "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.16, )"
             },
             "Microsoft.EntityFrameworkCore.Design": {
               "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
@@ -59,6 +59,10 @@
             "Microsoft.EntityFrameworkCore.SqlServer": {
               "target": "Package",
               "version": "[10.0.0, )"
+            },
+            "Microsoft.Extensions.Identity.Core": {
+              "target": "Package",
+              "version": "[10.0.16, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
