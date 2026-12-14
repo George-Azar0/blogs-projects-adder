@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { getProject } from '../api/projects';
+import { useAuth } from "../Context/AuthContext";
+import { useNavigate } from "react-router";
+import { deleteProject } from "../api/projects";
 
 function ProjectDetailPage() {
   const { id } = useParams();
+  const { canEdit } = useAuth();
+  const navigate = useNavigate();
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,6 +70,35 @@ function ProjectDetailPage() {
     return <p>Project niet beschikbaar.</p>;
   }
 
+  async function handleDelete() {
+    const confirmed = window.confirm(
+      "Weet je zeker dat je dit project wilt verwijderen?",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setDeleting(true);
+      setDeleteError("");
+
+      await deleteProject(id);
+
+      navigate("/projects");
+    } catch (err) {
+      if (err.status === 401) {
+        setDeleteError("Je moet ingelogd zijn om dit project te verwijderen.");
+      } else if (err.status === 403) {
+        setDeleteError("Je hebt geen rechten om dit project te verwijderen.");
+      } else {
+        setDeleteError(err.message || "Project verwijderen is mislukt.");
+      }
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <main>
       <h1>{project.title}</h1>
@@ -81,6 +117,15 @@ function ProjectDetailPage() {
         </a>
       </p>
 
+      {canEdit && (
+        <div>
+          <Link to={`/projects/${project.id}/edit`}>Project bewerken</Link>
+          <button type="button" onClick={handleDelete} disabled={deleting}>
+            {deleting ? "Bezig met verwijderen..." : "Project verwijderen"}
+          </button>
+          {deleteError && <p role="alert">{deleteError}</p>}
+        </div>
+      )}
       <Link to="/projects">Terug naar projecten</Link>
     </main>
   );

@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { getProjects } from '../api/projects';
+import { useAuth } from '../Context/AuthContext';
 
 function ProjectsPage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+    const { canEdit } = useAuth();
 
   useEffect(() => {
     const controller = new AbortController();
-
+    
     async function loadProjects() {
       try {
         setLoading(true);
@@ -53,7 +55,11 @@ function ProjectsPage() {
   return (
     <main>
       <h1>Projecten</h1>
-
+  {canEdit && (
+        <p>
+          <Link to="/projects/create">Nieuw project aanmaken</Link>
+        </p>
+      )}
       <ul>
         {projects.map((project) => (
           <li key={project.id}>
@@ -66,6 +72,7 @@ function ProjectsPage() {
             <p>{project.description}</p>
             <p>Programmeertaal: {project.langType}</p>
             <p>Datum: {project.date}</p>
+          
           </li>
         ))}
       </ul>

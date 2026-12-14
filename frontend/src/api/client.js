@@ -1,4 +1,3 @@
-
 const API_URL = '/api';
 
 export async function apiRequest(endpoint, options = {}) {

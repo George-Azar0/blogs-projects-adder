@@ -8,6 +8,12 @@ import ProjectsPage from './pages/ProjectsPage';
 import BlogDetailPage from './pages/BlogDetailPage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 
+import CreateBlogPage from './pages/CreateBlogPage';
+import EditBlogPage from './pages/EditBlogPage';
+
+import CreateProjectPage from './pages/CreateProjectPage';
+import EditProjectPage from './pages/EditProjectPage';
+
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 
@@ -41,6 +47,12 @@ function App() {
 
         <Route path="/blogs" element={<BlogsPage />} />
         <Route path="/blogs/:id" element={<BlogDetailPage />} />
+
+        <Route path="/blogs/create" element={<CreateBlogPage />} />
+        <Route path="/blogs/:id/edit" element={<EditBlogPage />} />
+
+        <Route path="/projects/create" element={<CreateProjectPage />} />
+        <Route path="/projects/:id/edit" element={<EditProjectPage />} />
 
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
