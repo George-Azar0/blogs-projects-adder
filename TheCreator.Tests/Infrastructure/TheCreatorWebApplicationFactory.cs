@@ -14,9 +14,9 @@ namespace TheCreator.Tests.Infrastructure;
 public class TheCreatorWebApplicationFactory
     : WebApplicationFactory<Program>
 {
-    private const string TestConnectionString =
-        "Server=.\\SQLEXPRESS;Database=TheCreatorTestDb;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
-
+   private static readonly string TestConnectionString =
+    Environment.GetEnvironmentVariable("THECREATOR_TEST_CONNECTION")
+    ?? "Server=.\\SQLEXPRESS;Database=TheCreatorTestDb;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
 // Override the default configuration for the web host to use a test database and seed test users.
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
