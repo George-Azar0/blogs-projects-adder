@@ -1,0 +1,63 @@
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: thecreator-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "grep -q 'SQL Server is now ready for client connections' /var/opt/mssql/log/errorlog"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./TheCreator.Api
+      dockerfile: Dockerfile
+    container_name: thecreator-api
+    environment:
+          IdentitySeed__Users__Gast__Email: ${IdentitySeed__Users__Gast__Email}
+          IdentitySeed__Users__Gast__Password: ${IdentitySeed__Users__Gast__Password}
+          IdentitySeed__Users__Editor__Email: ${IdentitySeed__Users__Editor__Email}
+          IdentitySeed__Users__Editor__Password: ${IdentitySeed__Users__Editor__Password}
+          IdentitySeed__Users__Admin__Email: ${IdentitySeed__Users__Admin__Email}
+          IdentitySeed__Users__Admin__Password: ${IdentitySeed__Users__Admin__Password}
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_HTTP_PORTS: 8080
+      # overschrijft de configuratiewaarde van de TheCreatorConnectionString in appsettings.json met de waarde van de ConnectionStrings__TheCreator-omgeving variabele
+      # server=db,1433 is de servernaam van SQL Server in de Docker Compose-netwerk, en ${MSSQL_SA_PASSWORD} haalt het wachtwoord op uit de .env-bestand
+          ConnectionStrings__TheCreator: "Server=db,1433;Database=TheCreatorDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+    ports:
+      - "5080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: thecreator-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+# bewaartde databasegegevens van SQL Server zodat ze behouden blijven, zelfs als de container wordt verwijderd of opnieuw gemaakt
+  sqlserver_data:

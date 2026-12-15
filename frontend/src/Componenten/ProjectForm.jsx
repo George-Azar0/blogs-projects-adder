@@ -90,7 +90,7 @@ function ProjectForm({
       </div>
 
       <div>
-        <label htmlFor="image">Afbeelding (optioneel)</label>
+        <label htmlFor="image">Afbeelding</label>
         <input
           id="image"
           type="text"

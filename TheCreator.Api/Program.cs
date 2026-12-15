@@ -15,6 +15,19 @@ builder.Services
     .AddEntityFrameworkStores<TheCreatorContext>() // tells Identity to use TheCreatorContext for storing user and role information
     .AddDefaultTokenProviders(); // adds token providers for generating tokens for password reset, email confirmation, etc.
 
+// Configure CSRF protection.
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+
+    options.Cookie.Name = "TheCreator.Antiforgery";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    // zet de secure policy van de cookie als development, anders always. Dit zorgt ervoor dat de cookie alleen via HTTPS wordt verzonden in productieomgevingen.
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
+});
 // Configure cookie authentication for API responses.
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -29,6 +42,11 @@ builder.Services.ConfigureApplicationCookie(options =>
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         return Task.CompletedTask;
     };
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
 });
 
 // Configure authorization

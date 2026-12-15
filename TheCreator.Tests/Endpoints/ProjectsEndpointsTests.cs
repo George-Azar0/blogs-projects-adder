@@ -14,23 +14,21 @@ public class ProjectsEndpointsTests
     private const string GuestEmail = "gast-test@example.com";
     private const string GuestPassword = "TestGast123!";
 
-    private static async Task<HttpClient> CreateAuthenticatedClient(
-        TheCreatorWebApplicationFactory factory,
-        string email,
-        string password)
+    private async Task<HttpClient> CreateAuthenticatedClient(
+    TheCreatorWebApplicationFactory factory,
+    string email,
+    string password)
     {
-        var client = factory.CreateClient(
-            new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
-            {
-                HandleCookies = true,
-                AllowAutoRedirect = false
-            });
+        var client = await factory.CreateClientWithCsrfAsync();
 
-        var response = await client.PostAsJsonAsync(
+        var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
             new { email, password });
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // Na het inloggen is een nieuwe CSRF-token nodig.
+        await CsrfTestExtensions.RefreshCsrfTokenAsync(client);
 
         return client;
     }
@@ -86,7 +84,7 @@ public class ProjectsEndpointsTests
     public async Task GetAllProjects_ReturnsOk()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.GetAsync("/api/projects/");
 
@@ -97,7 +95,7 @@ public class ProjectsEndpointsTests
     public async Task GetProject_WhenProjectDoesNotExist_ReturnsNotFound()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.GetAsync("/api/projects/999999");
 
@@ -110,7 +108,7 @@ public class ProjectsEndpointsTests
     public async Task CreateProject_WithoutAuthentication_ReturnsUnauthorized()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.PostAsJsonAsync(
             "/api/projects/",
@@ -185,7 +183,7 @@ public class ProjectsEndpointsTests
     public async Task UpdateProject_WithoutAuthentication_ReturnsUnauthorized()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.PutAsJsonAsync(
             "/api/projects/1",
@@ -243,7 +241,7 @@ public class ProjectsEndpointsTests
     public async Task DeleteProject_WithoutAuthentication_ReturnsUnauthorized()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.DeleteAsync("/api/projects/1");
 
@@ -256,7 +254,6 @@ public class ProjectsEndpointsTests
         using var factory = new TheCreatorWebApplicationFactory();
         using var client = await CreateAuthenticatedClient(
             factory, GuestEmail, GuestPassword);
-
         var response = await client.DeleteAsync("/api/projects/1");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

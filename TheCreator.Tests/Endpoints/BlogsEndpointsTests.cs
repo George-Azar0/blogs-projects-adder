@@ -15,23 +15,21 @@ public class BlogsEndpointsTests
     private const string GuestEmail = "gast-test@example.com";
     private const string GuestPassword = "TestGast123!";
 
-    private static async Task<HttpClient> CreateAuthenticatedClient(
+    private async Task<HttpClient> CreateAuthenticatedClient(
         TheCreatorWebApplicationFactory factory,
         string email,
         string password)
     {
-        var client = factory.CreateClient(
-            new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
-            {
-                HandleCookies = true,
-                AllowAutoRedirect = false
-            });
+        var client = await factory.CreateClientWithCsrfAsync();
 
         var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
             new { email, password });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // Na het inloggen is een nieuwe CSRF-token nodig.
+        await CsrfTestExtensions.RefreshCsrfTokenAsync(client);
 
         return client;
     }
@@ -53,8 +51,7 @@ public class BlogsEndpointsTests
     {
         // Arrange
         await using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
-
+        using var client = await factory.CreateClientWithCsrfAsync();
         // Act
         var response = await client.GetAsync("/api/blogs");
 
@@ -67,7 +64,7 @@ public class BlogsEndpointsTests
     {
         // Arrange
         await using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.GetAsync("/api/blogs");
@@ -83,7 +80,7 @@ public class BlogsEndpointsTests
     {
         // Arrange
         await using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.GetAsync("/api/blogs/-1");
@@ -99,7 +96,7 @@ public class BlogsEndpointsTests
     {
         // Arrange
         await using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.PostAsJsonAsync(
@@ -184,7 +181,7 @@ public class BlogsEndpointsTests
     {
         // Arrange
         await using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.PutAsJsonAsync(
@@ -254,7 +251,7 @@ public class BlogsEndpointsTests
     {
         // Arrange
         await using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.DeleteAsync("/api/blogs/-1");

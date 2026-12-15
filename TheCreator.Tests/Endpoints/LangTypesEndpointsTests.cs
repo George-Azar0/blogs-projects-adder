@@ -14,23 +14,21 @@ public class LangTypesEndpointsTests
     private const string GuestEmail = "gast-test@example.com";
     private const string GuestPassword = "TestGast123!";
 
-    private static async Task<HttpClient> CreateAuthenticatedClient(
-        TheCreatorWebApplicationFactory factory,
-        string email,
-        string password)
+    private async Task<HttpClient> CreateAuthenticatedClient(
+    TheCreatorWebApplicationFactory factory,
+    string email,
+    string password)
     {
-        var client = factory.CreateClient(
-            new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
-            {
-                HandleCookies = true,
-                AllowAutoRedirect = false
-            });
+        var client = await factory.CreateClientWithCsrfAsync();
 
-        var response = await client.PostAsJsonAsync(
+        var loginResponse = await client.PostAsJsonAsync(
             "/api/auth/login",
             new { email, password });
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // Na het inloggen is een nieuwe CSRF-token nodig.
+        await CsrfTestExtensions.RefreshCsrfTokenAsync(client);
 
         return client;
     }
@@ -68,7 +66,7 @@ public class LangTypesEndpointsTests
     public async Task GetAllLangTypes_ReturnsOk()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.GetAsync("/api/langtypes/");
 
@@ -79,7 +77,7 @@ public class LangTypesEndpointsTests
     public async Task GetLangType_WhenItDoesNotExist_ReturnsNotFound()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.GetAsync("/api/langtypes/999999");
 
@@ -92,7 +90,7 @@ public class LangTypesEndpointsTests
     public async Task CreateLangType_WithoutAuthentication_ReturnsUnauthorized()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.PostAsJsonAsync(
             "/api/langtypes/",
@@ -122,7 +120,7 @@ public class LangTypesEndpointsTests
         using var client = await CreateAuthenticatedClient(
             factory, EditorEmail, EditorPassword);
 
-       var name = $"Created {Guid.NewGuid()}";
+        var name = $"Created {Guid.NewGuid()}";
 
         var response = await client.PostAsJsonAsync(
             "/api/langtypes/",
@@ -154,7 +152,7 @@ public class LangTypesEndpointsTests
     public async Task UpdateLangType_WithoutAuthentication_ReturnsUnauthorized()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.PutAsJsonAsync(
             "/api/langtypes/1",
@@ -225,7 +223,7 @@ public class LangTypesEndpointsTests
     public async Task DeleteLangType_WithoutAuthentication_ReturnsUnauthorized()
     {
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var response = await client.DeleteAsync("/api/langtypes/1");
 

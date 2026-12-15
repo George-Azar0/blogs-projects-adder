@@ -16,12 +16,7 @@ public class AuthEndpointsTests
     {
         // Arrange
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient(
-            new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
-            {
-                HandleCookies = true,
-                AllowAutoRedirect = false
-            });
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var email = $"test-{Guid.NewGuid()}@example.com";
         const string password = "NewUser123!";
@@ -61,7 +56,7 @@ public class AuthEndpointsTests
     {
         // Arrange
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         var email = $"duplicate-{Guid.NewGuid()}@example.com";
         const string password = "NewUser123!";
@@ -81,7 +76,7 @@ public class AuthEndpointsTests
     {
         // Arrange
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.PostAsJsonAsync(
@@ -101,7 +96,7 @@ public class AuthEndpointsTests
     {
         // Arrange
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.PostAsJsonAsync(
@@ -121,7 +116,7 @@ public class AuthEndpointsTests
     {
         // Arrange
         using var factory = new TheCreatorWebApplicationFactory();
-        using var client = factory.CreateClient();
+        var client = await factory.CreateClientWithCsrfAsync();
 
         // Act
         var response = await client.PostAsJsonAsync(

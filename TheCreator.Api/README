@@ -87,11 +87,10 @@ Voor gebruikersbeheer en authenticatie gebruik ik ASP.NET Core Identity in combi
 
 De API gebruikt drie rollen:
 
-| Rol | Rechten |
-|---|---|
-| Gast | Mag projecten en blogposts bekijken, maar niet aanmaken, wijzigen of verwijderen. |
+| Rol    | Rechten |
+| Gast   | Mag projecten en blogposts bekijken, maar niet aanmaken, wijzigen of verwijderen. |
 | Editor | Mag projecten en blogposts aanmaken, wijzigen en verwijderen. |
-| Admin | Heeft dezelfde schrijfbevoegdheden als Editor. |
+| Admin  | Heeft dezelfde schrijfbevoegdheden als Editor. |
 
 Iedereen mag de publieke GET-routes gebruiken. Voor POST-, PUT- en DELETE-verzoeken is een geldige login met de rol Editor of Admin vereist.
 
@@ -151,3 +150,57 @@ De tests zijn opgebouwd volgens Arrange, Act en Assert (AAA):
 - **Assert:** controleren of de statuscode en het resultaat kloppen.
 
 De testresultaten laten zien dat zowel toegestane als geweigerde verzoeken correct worden afgehandeld.
+ 
+
+## React Frontend
+
+De frontend is gemaakt met Vite en React en communiceert met de backend via de API.
+
+### Frontend starten
+
+Open een terminal in de map `frontend` en voer uit:
+
+```bash
+npm install
+npm run dev
+```
+
+De frontend is daarna beschikbaar op:
+
+`http://localhost:5173`
+
+De backend moet ook draaien op `http://localhost:5080`. Vite stuurt verzoeken die met `/api` beginnen automatisch door naar de backend.
+
+### Functionaliteiten
+
+De frontend bevat de volgende onderdelen:
+
+- Projecten en blogs bekijken in een overzicht.
+- Details van een project of blog bekijken.
+- Nieuwe projecten en blogs aanmaken.
+- Bestaande projecten en blogs aanpassen.
+- Projecten en blogs verwijderen.
+- Registreren, inloggen en uitloggen.
+- De ingelogde gebruiker en diens rollen tonen.
+- Bij het vernieuwen van de pagina controleren of de gebruiker nog is ingelogd.
+
+### Gebruikersrollen
+
+Er zijn drie gebruikersrollen:
+
+- *Gast:* kan projecten en blogs bekijken.
+- *Editor:* kan projecten en blogs bekijken, aanmaken, aanpassen en verwijderen.
+- *Admin:* heeft dezelfde beheermogelijkheden als Editor.
+
+De frontend verbergt beheerknoppen voor gebruikers zonder de juiste rechten. De backend controleert daarnaast zelf of een gebruiker toestemming heeft. Hierdoor kunnen gasten niet via rechtstreekse API-verzoeken gegevens aanpassen.
+
+De frontend gebruikt cookies voor de authenticatie. Wachtwoorden worden niet opgeslagen in de browser.
+
+### API-koppeling
+
+De API-verzoeken staan in aparte JavaScript-bestanden in `src/api`:
+
+- `client.js`: verzorgt de algemene API-verzoeken en foutafhandeling.
+- `projects.js`: bevat de verzoeken voor projecten.
+- `blogs.js`: bevat de verzoeken voor blogs.
+- `auth.js`: bevat de verzoeken voor registratie, inloggen, uitloggen en de huidige gebruiker.
