@@ -56,3 +56,45 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+  publish-images:
+    name: Publish Docker images
+    runs-on: ubuntu-latest
+    needs: test-and-build
+
+    # Alleen publiceren vanaf main, nooit bij een pull request.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: thecreatoracr.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./TheCreator.Api
+          file: ./TheCreator.Api/Dockerfile
+          push: true
+          tags: |
+            thecreatoracr.azurecr.io/thecreator-api:latest
+            thecreatoracr.azurecr.io/thecreator-api:${{ github.sha }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            thecreatoracr.azurecr.io/thecreator-frontend:latest
+            thecreatoracr.azurecr.io/thecreator-frontend:${{ github.sha }}
