@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using TheCreator.Api.Models;
 using TheCreator.Api.Endpoints;
 using TheCreator.Api.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 // The Program.cs file is the entry point of the application.
 //  It sets up the web application, configures services, and maps the API endpoints for blogs, projects, and language types.
 var builder = WebApplication.CreateBuilder(args);
@@ -56,6 +57,17 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole("Editor", "Admin"));
 });
 
+// Configure forwarded headers to handle reverse proxy scenarios.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto;
+
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddValidation();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogService, BlogService>();
@@ -64,6 +76,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 // Configure authentication and authorization
 app.UseAuthentication(); // identifies authentication cookies.
@@ -74,6 +88,7 @@ app.MapBlogsEndpoints();
 app.MapProjectsEndpoints();
 app.MapLangTypesEndpoints();
 app.MapAuthEndpoints();
+
 
 if (app.Environment.IsDevelopment())
 {
