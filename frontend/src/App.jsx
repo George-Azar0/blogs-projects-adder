@@ -59,6 +59,9 @@ function App() {
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <footer>
+        <p>TheCreator API - Online versie 2</p>
+      </footer>
     </>
   );
 }
