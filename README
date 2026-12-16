@@ -204,3 +204,58 @@ De API-verzoeken staan in aparte JavaScript-bestanden in `src/api`:
 - `projects.js`: bevat de verzoeken voor projecten.
 - `blogs.js`: bevat de verzoeken voor blogs.
 - `auth.js`: bevat de verzoeken voor registratie, inloggen, uitloggen en de huidige gebruiker.
+
+
+
+## Docker, CI/CD en Azure
+
+### Lokaal starten
+Vereisten: Docker Desktop met Docker Compose.
+1. Kopieer .env.example naar .env.
+2. Vul in .env de lokale SQL Server SA-password en de seed-accountgegevens voor Gast, Editor en Admin in. Gebruik sterke wachtwoorden en commit .env nooit.
+3. Start de applicatie vanuit de repository-root:
+
+- docker compose up -d --build
+- docker compose ps
+Open de frontend op http://localhost:5173. De API is bereikbaar op http://localhost:5080.
+
+Stop de containers met:
+
+- docker compose down
+
+De named volume sqlserver_data bewaart de databasegegevens. Gebruik niet docker compose down -v wanneer je de databasegegevens wilt behouden.
+
+### Database en migraties
+
+De API voert de aanwezige EF Core-migraties bij het starten uit. Lokaal wordt SQL Server in Docker gebruikt. De live omgeving gebruikt Azure SQL Database. De LangTypes moeten aanwezig zijn om projecten met een programmeertaal te kunnen aanmaken.
+
+### Accounts en rollen
+
+De applicatie gebruikt de rollen Gast, Editor en Admin. Nieuwe registraties krijgen de rol Gast. Lezen is openbaar; aanmaken, aanpassen en verwijderen is beperkt tot Editor en Admin. Lokale seed-accounts worden via de IdentitySeed-instellingen in .env geconfigureerd. Gebruik geen echte wachtwoorden in de repository.
+
+### Tests en frontend-build
+
+Voer de backendtests uit vanuit de repository-root:
+
+- dotnet test
+ 
+ Bouw de frontend:
+
+- cd frontend
+- npm ci
+- npm run build
+
+### CI/CD en Azure
+
+De GitHub Actions-workflow voert de backendtests en de frontend production build uit. Na succesvolle controles publiceert de workflow de backend- en frontendimages naar Azure Container Registry. De workflow gebruikt GitHub repository secrets voor benodigde wachtwoorden; zet deze waarden nooit in broncode.
+
+In deze uitvoering zijn de gepubliceerde images daarna handmatig geselecteerd in de Azure Container Apps (thecreator-api en thecreator-frontend). De Azure SQL-database wordt door de API met EF Core-migraties bijgewerkt bij het starten.
+
+Live frontend: https://thecreator-frontend.kindgrass-7540070b.francecentral.azurecontainerapps.io
+
+### Configuratie en geheimen
+- Maak .env lokaal op basis van .env.example.
+- Commit nooit .env, SQL-wachtwoorden, ACR-wachtwoorden of accountwachtwoorden.
+- Gebruik voor GitHub Actions repository secrets.
+- Gebruik in Azure Container Apps secrets voor database- en seed-accountwachtwoorden.
+- De frontend gebruikt de API via de Nginx-proxy; de Azure API_URL verwijst naar de HTTPS-URL van de API.
